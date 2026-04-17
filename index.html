@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Дерби Ролей - Вход</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a472a 0%, #0e2a1a 100%);
+            font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-container {
+            max-width: 450px;
+            width: 100%;
+            background: #fef5e6;
+            border-radius: 48px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+            overflow: hidden;
+        }
+
+        .hero {
+            background: #2c241a;
+            padding: 40px 32px;
+            text-align: center;
+            color: #ffeaac;
+        }
+
+        .hero h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .hero p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .auth-form {
+            padding: 40px 32px;
+        }
+
+        .auth-field {
+            margin-bottom: 24px;
+        }
+
+        .auth-field label {
+            display: block;
+            font-size: 0.85rem;
+            color: #4a3724;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .auth-field input {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 40px;
+            border: 2px solid #e3b164;
+            background: white;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .auth-field input:focus {
+            outline: none;
+            border-color: #d68b3c;
+            box-shadow: 0 0 0 3px rgba(214, 139, 60, 0.1);
+        }
+
+        .auth-btn {
+            width: 100%;
+            background: #d68b3c;
+            border: none;
+            padding: 14px;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-bottom: 12px;
+        }
+
+        .auth-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .register-btn {
+            background: #4f7a5a;
+        }
+
+        .info-text {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.8rem;
+            color: #8b6946;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 0.7rem;
+            background: #f1e5d0;
+            color: #7a5a3a;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="hero">
+            <h1>Дерби Ролей</h1>
+            <p>Выбор победителя до таймера</p>
+        </div>
+        
+        <div class="auth-form">
+            <div class="auth-field">
+                <label>Логин</label>
+                <input type="text" id="loginInput" placeholder="Введите логин">
+            </div>
+            <div class="auth-field">
+                <label>Пароль</label>
+                <input type="password" id="passwordInput" placeholder="Введите пароль">
+            </div>
+            <button id="loginBtn" class="auth-btn">Войти</button>
+            <button id="registerBtn" class="auth-btn register-btn">Зарегистрироваться</button>
+            <div class="info-text">
+                Администратор: adm / adm112<br>
+                Сделайте прогноз на победителя до окончания таймера
+            </div>
+        </div>
+        <footer>Дерби Ролей - интерактивные скачки</footer>
+    </div>
+
+    <script>
+        let users = JSON.parse(localStorage.getItem('derby_users')) || [];
+        const ADMIN_CRED = { login: "adm", password: "adm112", role: "admin" };
+
+        function saveUsers() { 
+            localStorage.setItem('derby_users', JSON.stringify(users)); 
+        }
+
+        function login(login, password) {
+            if(login === ADMIN_CRED.login && password === ADMIN_CRED.password) {
+                localStorage.setItem('currentUser', JSON.stringify({ login, role: 'admin' }));
+                window.location.href = 'main.html';
+                return true;
+            } else {
+                const user = users.find(u=>u.login===login && u.password===password);
+                if(user) {
+                    localStorage.setItem('currentUser', JSON.stringify({ login, role: 'user' }));
+                    window.location.href = 'main.html';
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function register() {
+            const login = document.getElementById('loginInput').value.trim();
+            const password = document.getElementById('passwordInput').value.trim();
+            if(!login||!password) { 
+                alert('Заполните логин и пароль'); 
+                return; 
+            }
+            if(login === ADMIN_CRED.login) { 
+                alert('Этот логин занят'); 
+                return; 
+            }
+            if(users.find(u=>u.login===login)) { 
+                alert('Пользователь с таким логином уже существует'); 
+                return; 
+            }
+            users.push({ login, password }); 
+            saveUsers(); 
+            alert('Регистрация успешна! Теперь войдите.');
+            document.getElementById('loginInput').value = login;
+            document.getElementById('passwordInput').value = '';
+        }
+
+        document.getElementById('loginBtn').onclick = () => {
+            const l = document.getElementById('loginInput').value;
+            const p = document.getElementById('passwordInput').value;
+            if(!login(l, p)) {
+                alert('Неверный логин или пароль');
+            }
+        };
+        
+        document.getElementById('registerBtn').onclick = register;
+        
+        document.getElementById('loginInput').addEventListener('keypress', (e) => {
+            if(e.key === 'Enter') document.getElementById('loginBtn').click();
+        });
+        
+        document.getElementById('passwordInput').addEventListener('keypress', (e) => {
+            if(e.key === 'Enter') document.getElementById('loginBtn').click();
+        });
+
+        if(!localStorage.getItem('derby_users')) { 
+            users = []; 
+            saveUsers(); 
+        }
+    </script>
+</body>
+</html>

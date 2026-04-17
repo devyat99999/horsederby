@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Дерби Ролей - Панель жокея</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a472a 0%, #0e2a1a 100%);
+            font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .jockey-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #fef5e6;
+            border-radius: 48px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #2c241a;
+            padding: 20px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header h1 {
+            color: #ffeaac;
+            font-size: 1.5rem;
+        }
+
+        .user-info {
+            color: #ffeaac;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .logout-btn, .back-btn {
+            background: #9e4a3a;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .back-btn {
+            background: #4f7a5a;
+        }
+
+        .stats-panel {
+            background: #2e241f;
+            margin: 20px 28px;
+            border-radius: 60px;
+            padding: 12px 28px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+            color: #ffeaac;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .jockey-panel {
+            background: #e8dccc;
+            margin: 10px 28px;
+            border-radius: 36px;
+            padding: 25px;
+            border: 1px solid #cbb87b;
+        }
+
+        .panel-title {
+            font-weight: bold;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #4a3724;
+        }
+
+        .jockey-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .form-row input, .form-row select, .form-row textarea {
+            padding: 12px 18px;
+            border-radius: 30px;
+            border: 2px solid #b88b4a;
+            background: white;
+            flex: 1;
+            min-width: 180px;
+            font-size: 0.95rem;
+        }
+
+        .form-row textarea {
+            resize: vertical;
+        }
+
+        .submit-horse-btn {
+            background: #4f7a5a;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .submit-horse-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .pending-list {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #cbb87b;
+        }
+
+        .pending-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #4a3724;
+        }
+
+        .pending-item {
+            background: #fff3cf;
+            padding: 12px 20px;
+            border-radius: 30px;
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .cancel-proposal-btn {
+            background: #9e4a3a;
+            border: none;
+            padding: 6px 18px;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .result-area {
+            background: #2c241ed9;
+            margin: 10px 28px 25px 28px;
+            border-radius: 32px;
+            padding: 18px;
+            color: #ffefcf;
+        }
+
+        .info-text {
+            background: #4f7a5a20;
+            padding: 15px;
+            border-radius: 30px;
+            margin: 0 28px 20px 28px;
+            color: #4a3724;
+            font-size: 0.9rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 18px;
+            font-size: 0.7rem;
+            background: #f1e5d0;
+            color: #7a5a3a;
+        }
+
+        @media (max-width: 700px) {
+            .form-row { flex-direction: column; }
+            .header { flex-direction: column; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+<div class="jockey-container">
+    <div class="header">
+        <h1>Панель управления жокея</h1>
+        <div class="user-info">
+            <span> <span id="jockeyNameSpan"></span></span>
+            <button id="backBtn" class="back-btn">На главную</button>
+            <button id="logoutBtn" class="logout-btn">Выйти</button>
+        </div>
+    </div>
+
+    <div class="stats-panel">
+        <div class="stat">
+            <div class="stat-label">Всего лошадей</div>
+            <div class="stat-value" id="totalHorses">0</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Мои предложения</div>
+            <div class="stat-value" id="myProposals">0</div>
+        </div>
+    </div>
+
+    <div class="jockey-panel">
+        <div class="panel-title">Добавить новую лошадь</div>
+        <div class="jockey-form">
+            <div class="form-row">
+                <input type="text" id="horseName" placeholder="Кличка лошади *">
+                <input type="text" id="jockeyName" placeholder="Ваше имя *" value="" readonly style="background:#f0e8d8;">
+            </div>
+            <div class="form-row">
+                <input type="text" id="horseFarm" placeholder="Ферма / Конный завод *">
+                <input type="text" id="horseNumber" placeholder="Номер лошади (тавро) *">
+            </div>
+            <div class="form-row">
+                <select id="horseGender">
+                    <option>Жеребец</option>
+                    <option>Кобыла</option>
+                    <option>Мерин</option>
+                </select>
+                <select id="horseBreed">
+                    <option>Чистокровная верховая</option>
+                    <option>Арабская</option>
+                    <option>Ахалтекинская</option>
+                    <option>Ганноверская</option>
+                </select>
+            </div>
+            <div class="form-row">
+                <input type="text" id="horseColor" placeholder="Масть (например: гнедая, рыжая)">
+                <input type="url" id="horsePhotoUrl" placeholder="Ссылка на фото (URL)">
+            </div>
+            <div class="form-row">
+                <input type="number" id="horseRaces" placeholder="Всего забегов" value="0">
+                <input type="number" id="horseWins" placeholder="Побед" value="0">
+                <input type="number" id="horseLosses" placeholder="Поражений" value="0">
+            </div>
+            <div class="form-row">
+                <textarea id="horseNotes" rows="3" placeholder="Достижения и особенности лошади..."></textarea>
+            </div>
+            <div class="form-row">
+                <button id="submitHorseBtn" class="submit-horse-btn">Отправить предложение администратору</button>
+            </div>
+        </div>
+
+        <div class="pending-list" id="pendingProposalsList">
+            <div class="pending-title">Мои предложения на рассмотрении:</div>
+            <div id="proposalsContainer">Нет активных предложений</div>
+        </div>
+    </div>
+
+    <div class="info-text">
+        <strong>Информация:</strong> После отправки предложения, администратор рассмотрит его и примет решение. 
+        Одобренные лошади появятся в основном забеге. Вы можете отменить предложение до его рассмотрения.
+    </div>
+
+    <div class="result-area" id="resultArea">
+        Заполните форму и отправьте предложение на добавление новой лошади
+    </div>
+    <footer>Дерби Ролей - платформа для жокеев</footer>
+</div>
+
+<script src="js/common.js"></script>
+<script src="js/jockey.js"></script>
+</body>
+</html>
